@@ -108,7 +108,7 @@ options(
 
 # Dependencias de la plantilla ----
 .required <- c("shiny", "bs4Dash", "racafeCore", "racafeShiny", "racafeForms", "racafeModulos", "reactable",
-               "stringr", "later", "httr2", "jsonlite")
+               "stringr", "later", "httr2", "jsonlite", "cronR")
 .missing <- .required[!vapply(.required, requireNamespace, logical(1), quietly = TRUE)]
 if (length(.missing)) stop("Instale las dependencias: ", paste(.missing, collapse = ", "), call. = FALSE)
 if (utils::packageVersion("racafeShiny") < "1.5.0") stop("Actualice racafeShiny a >= 1.5.0.", call. = FALSE)
@@ -140,17 +140,26 @@ if (file.exists("data/data.RData")) {
 
 # Recursos corporativos: estilos, scripts e imágenes se leen de Compartido (main) al arrancar ----
 .url_compartido <- "https://raw.githubusercontent.com/HCamiloYateT/Compartido/refs/heads/main"
+.recurso <- function(funcion, url) {
+  tryCatch(funcion(url), error = function(e) {
+    warning("Recurso corporativo no disponible ", basename(url), call. = FALSE)
+    NULL
+  })
+}
 .recursos_compartidos <- shiny::tagList(
   # Activa interactions.js: tooltips, también con el nombre de cada opción del sidebar colapsado.
   shiny::tags$span(hidden = NA, `data-rf-interactions` = "true"),
   racafeForms::racafeFormsDependencies(),
-  shiny::includeCSS(paste0(.url_compartido, "/Styles/style.css")),
-  shiny::includeCSS(paste0(.url_compartido, "/Styles/plantilla.css")),
+  .recurso(shiny::includeCSS, paste0(.url_compartido, "/Styles/style.css")),
+  .recurso(shiny::includeCSS, paste0(.url_compartido, "/Styles/plantilla.css")),
   lapply(c("clipboard.js", "forms.js", "interactions.js"), function(archivo) {
-    shiny::includeScript(paste0(.url_compartido, "/Scripts/", archivo))
+    .recurso(shiny::includeScript, paste0(.url_compartido, "/Scripts/", archivo))
   })
 )
 
 # Extensiones y módulos; falla de forma explícita si un script no carga ----
-.modules <- racafeCore::load_modules(verbose = verbose, progress = FALSE)
-if (length(.modules$fallidos)) stop("No se pudieron cargar: ", paste(.modules$fallidos, collapse = ", "))
+for (.carpeta in c("config", "compartido", "datos", "modules", "ui")) {
+  .carga <- racafeCore::load_modules(path = file.path("misc", .carpeta), verbose = verbose)
+  if (length(.carga$fallidos)) stop("No se pudieron cargar ", paste(.carga$fallidos, collapse = ", "))
+}
+rm(.carpeta, .carga)

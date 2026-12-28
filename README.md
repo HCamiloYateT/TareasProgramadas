@@ -1,5 +1,24 @@
 # Tareas programadas · Racafé
 
+## Consultar el cron del servidor
+
+Abra el proyecto en el servidor Linux que ejecuta las tareas. Desde la raíz ejecute en R
+
+```r
+shiny::runApp("APP")
+```
+
+Sin TP_CLAVES ni TP_API=1, la aplicación lee directamente las fuentes locales. No necesita Python ni la API para este modo. También puede iniciar con `python pruebas.py`. El simulador requiere ahora la opción explícita `--simular`.
+
+- Inicio muestra servidor, cuenta efectiva de Linux, resultado de crontab -l e inventario. Use Actualizar para releer las fuentes. Compare con `id -un` y `crontab -l` bajo esa misma cuenta. Si el servidor indicado no es OEAPP, está consultando otro equipo.
+- El inventario conserva las líneas convencionales y contrasta los bloques administrados con cronR::cron_ls. Incluye /etc/crontab, archivos de /etc/cron.d y scripts periódicos. Los scripts detectados no acreditan que estén habilitados. Calendario local muestra las reglas y zonas originales. Las próximas fechas calculadas requieren el servicio.
+- En el entorno del proceso Shiny se puede definir `TP_CUENTAS=analitica,reportes` antes de iniciar. Cada cuenta adicional se consulta con crontab -u si Linux lo permite. Revise Configuración para detectar accesos denegados. No ejecute Shiny como root ni le asigne sudo. Para cuentas restringidas coordine una fuente autorizada con TI.
+- Proteja el acceso a la aplicación con la autenticación corporativa. En lectura directa todos los visitantes autorizados de la aplicación ven el mismo inventario. No se exponen comandos completos. Si se configura TP_API=1 o TP_CLAVES se exige el servicio y no se cambia a acceso local ante fallos de autenticación.
+
+La aplicación sigue la distribución de CRM_Nacional. APP contiene global.R, server.R y ui.R. APP/misc se carga con racafeCore en orden config, compartido, datos, modules y ui. Los recursos gráficos corresponden a Compartido. El servicio opcional y las pruebas permanecen separados en la raíz.
+
+## Laboratorio de gestión
+
 Prototipo Linux para una cuenta compartida de cron. Basado en APP de PlantillaBs4Dash. El laboratorio nunca instala reglas en el cron del sistema. Allí la programación es una simulación y solo la acción Ejecutar lanza procesos. El catálogo incluye Comprobar y ProbarError, que devuelven 0 y 1 respectivamente.
 
 ## Instalación de laboratorio
@@ -26,8 +45,9 @@ En la consola Linux, con R en PATH, ejecute
 python3 -m venv ../venv-tareas
 . ../venv-tareas/bin/activate
 python -m pip install -r requirements.txt
+R --vanilla -s -f tests/inventario.R
 python -m unittest discover -s tests -v
-python pruebas.py
+python pruebas.py --simular
 ```
 
 Abra http://127.0.0.1:3838 en el mismo equipo. El lanzador genera una clave efímera para LOCAL, inicia la API en 127.0.0.1:8765 y termina ambos procesos al salir. Use un entorno de desarrollo individual y no publique estos puertos. La carpeta estado conserva el laboratorio entre sesiones.
