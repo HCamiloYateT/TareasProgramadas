@@ -7,11 +7,20 @@ server <- function(input, output, session) {
   output$groups <- shiny::renderUI(lapply(.template_groups(session$groups), function(g) {
     shiny::tags$span(class = "badge badge-secondary", g)
   }))
-  inventario <- inicio_server("inicio", usuario, shiny::reactive(input$BTN_Actualizar))
+  session$userData$catalogo_cron <- shiny::reactiveVal()
+  en_logs <- shiny::reactive(identical(input$menu_principal, "Ejecuciones"))
+  refrescar_inicio <- shiny::reactiveVal(0L)
+  shiny::observeEvent(input$BTN_Actualizar, {
+    if (!en_logs()) refrescar_inicio(input$BTN_Actualizar)
+  })
+  inventario <- inicio_server("inicio", usuario, refrescar_inicio)
+  descargar_logs <- ejecuciones_server("ejecuciones", usuario, en_logs, shiny::reactive(input$BTN_Actualizar),
+                                        session$userData$catalogo_cron)
   output$BTN_Descargar <- shiny::downloadHandler(
-    filename = function() paste0("Inventario_OEAPP_", Sys.Date(), ".xlsx"),
+    filename = function() paste0(if (en_logs()) "Ejecuciones_" else "Inventario_OEAPP_", Sys.Date(), ".xlsx"),
     content = function(file) {
       .autorizar(usuario)
+      if (en_logs()) return(descargar_logs(file))
       writexl::write_xlsx(inventario(), file)
     })
   shiny::observeEvent(input$BTN_Ayuda, {
