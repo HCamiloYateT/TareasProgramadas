@@ -35,6 +35,7 @@
     r$eventos <- .etiquetas_logs(.asociar_logs(r$eventos, cat_actual))
     fallo(NULL)
     corte(r)
+    if (is.function(session$userData$eventos_cron)) session$userData$eventos_cron(r$eventos)
     for (k in names(.filtros_logs)) {
       opciones <- sort(unique(r$eventos[[k]]))
       racafeForms::racafeUpdateSelect(session, k, choices = opciones, selected = intersect(input[[k]], opciones))
