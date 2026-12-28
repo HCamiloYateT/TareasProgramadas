@@ -114,6 +114,7 @@ procesar_inventario <- function(x, ahora = Sys.time()) {
     cuenta <- if (tipo == "Usuario") origen else NA_character_
     archivo <- if (tipo == "Usuario") file.path("/var/spool/cron", cuenta) else origen
     zona <- .bogota
+    ventana <- aleatorio <- ""
     meta <- vacio
     final <- if (i == length(cab)) length(x) else cab[i + 1L] - 1L
     for (j in seq_len(final - cab[i])) {
@@ -128,6 +129,13 @@ procesar_inventario <- function(x, ahora = Sys.time()) {
         next
       }
       if (grepl("^[[:alpha:]_][[:alnum:]_]*[[:space:]]*=", s)) {
+        valor <- trimws(gsub("[\"']", "", sub("^[^=]*=", "", s)))
+        if (grepl("^START_HOURS_RANGE[[:space:]]*=", s)) {
+          ventana <- if (grepl("^[0-9]{1,2}-[0-9]{1,2}$", valor)) valor else "Desconocida"
+        }
+        if (grepl("^RANDOM_DELAY[[:space:]]*=", s)) {
+          aleatorio <- if (grepl("^[0-9]+$", valor)) valor else "Desconocido"
+        }
         if (grepl("^CRON_TZ[[:space:]]*=", s)) zona <- gsub("[\"']", "", trimws(sub("^[^=]*=", "", s)))
         next
       }
@@ -138,6 +146,12 @@ procesar_inventario <- function(x, ahora = Sys.time()) {
       if (startsWith(s, "#") && !grepl("^#+[[:space:]]*([0-9*]|@)", s)) next
       fila <- .fila(s, tipo, archivo, j, cuenta, meta, zona, ahora)
       if (!is.null(fila)) {
+        fila$VENTANA <- ventana
+        fila$ALEATORIO <- aleatorio
+        fila$DISPARADOR <- if (grepl("run-parts|anacron", fila$COMANDO)) {
+          enlace <- .periodicos[vapply(.periodicos, function(r) grepl(r, fila$COMANDO, fixed = TRUE), logical(1))]
+          if (length(enlace)) paste(enlace, collapse = ", ") else "Anacron o run-parts"
+        } else ""
         filas[[length(filas) + 1L]] <- fila
         meta <- vacio
       }
