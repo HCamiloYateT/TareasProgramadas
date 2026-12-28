@@ -1,5 +1,5 @@
 # Badge de entorno y pie corporativo ----
-.badge_catalog <- c(prototipo = "PROTOTIPO", pruebas = "PRUEBAS", staging = "STAGING", produccion = "PRODUCCIÓN",
+.badge_catalog <- c(lectura = "SOLO LECTURA", prototipo = "PROTOTIPO", pruebas = "PRUEBAS", staging = "STAGING", produccion = "PRODUCCIÓN",
                     demo = "DEMO", mantenimiento = "MANT.", ninguno = "")
 app_badge <- function(estado = badge_estado) {
   key <- tolower(trimws(estado))

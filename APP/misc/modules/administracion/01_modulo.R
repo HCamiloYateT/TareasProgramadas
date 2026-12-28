@@ -4,15 +4,15 @@ gestion_ui <- function(id, ns = shiny::NS(id)) {
       shiny::column(4, shiny::selectInput(ns("accion"), "Acción",
         c("Crear", "Editar", "Pausar", "Habilitar", "Ejecutar", "Restaurar"))),
       shiny::column(4, shiny::selectInput(ns("existente"), "Tarea administrada", NULL)),
-      shiny::column(4, shiny::textInput(ns("id"), "ID nuevo · minúsculas, números y _"))),
+      shiny::column(4, racafeForms::racafeInputText(ns("id"), "ID nuevo · minúsculas, números y _"))),
     shiny::fluidRow(
-      shiny::column(4, shiny::textInput(ns("nombre"), "Nombre")),
-      shiny::column(4, shiny::textInput(ns("equipo"), "Equipo responsable")),
+      shiny::column(4, racafeForms::racafeInputText(ns("nombre"), "Nombre")),
+      shiny::column(4, racafeForms::racafeInputText(ns("equipo"), "Equipo responsable")),
       shiny::column(4, shiny::selectInput(ns("programa"), "Programa autorizado", NULL))),
     shiny::fluidRow(
-      shiny::column(4, shiny::textInput(ns("regla"), "Minuto · hora · día · mes · semana", "0 7 * * 1-5")),
+      shiny::column(4, racafeForms::racafeInputText(ns("regla"), "Minuto · hora · día · mes · semana", "0 7 * * 1-5")),
       shiny::column(4, shiny::numericInput(ns("version"), "Versión para restaurar", 0, min = 0)),
-      shiny::column(4, shiny::textInput(ns("motivo"), "Motivo obligatorio, sin secretos"))),
+      shiny::column(4, racafeForms::racafeInputText(ns("motivo"), "Motivo obligatorio, sin secretos"))),
     racafeForms::racafeButton(ns("revisar"), "Revisar cambio", icon = "eye"),
     shiny::p("Restaurar reemplaza todas las tareas administradas. Consulte antes la vista Respaldos."))
 }

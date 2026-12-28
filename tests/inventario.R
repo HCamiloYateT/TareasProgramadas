@@ -1,0 +1,35 @@
+source("APP/misc/datos/01_cron.R")
+local({
+  raiz <- tempfile()
+  dir.create(raiz)
+  dir.create(file.path(raiz, "cron.d"))
+  dir.create(file.path(raiz, "cron.daily"))
+  writeLines("0 2 * * * ventas /usr/bin/Rscript /srv/cierre.R --clave secreto", file.path(raiz, "crontab"))
+  writeLines("*/5 * * * * datos /usr/bin/python /srv/etl.py", file.path(raiz, "cron.d", "etl"))
+  file.create(file.path(raiz, "cron.daily", "reporte"))
+  bin <- file.path(raiz, "crontab-bin")
+  dir.create(bin)
+  exe <- file.path(bin, "crontab")
+  writeLines(c("#!/bin/sh", "test \"$1\" = -l || exit 2", "cat <<'FIN'", "CRON_TZ=UTC", "## cronR job",
+               "## id:   resumen", "## tags: BI", "## desc: Reporte", "0 8 * * 1 /srv/informe.sh",
+               "", "@reboot /usr/bin/true", "FIN"), exe)
+  Sys.chmod(exe, "0700")
+  original <- Sys.getenv("PATH")
+  on.exit(Sys.setenv(PATH = original))
+  Sys.setenv(PATH = paste(bin, original, sep = ":"))
+  d <- .inventario_cron(raiz, cuentas = "")
+  equipo <- .inventario_cron(tempfile(), function(usuario = NULL) {
+    list(estado = "Leído", lineas = if (!is.null(usuario)) "0 0 * * * /srv/diario.R" else NULL)
+  }, cuentas = "bi_tareas,bi_tareas")
+  stopifnot(nrow(equipo$Tareas) == 1L, equipo$Tareas$Cuenta == "bi_tareas")
+  stopifnot(.leer_cuenta(usuario = "ventas;ls")$estado == "Cuenta no admitida")
+  stopifnot(nrow(d$Tareas) == 5L, d$Tareas$Zona[1] == "UTC", d$Tareas$Cuenta[3] == "ventas",
+            d$Tareas$Programa[3] == "cierre.R", !any(grepl("secreto", unlist(d))),
+            d$Configuracion$Resultado[d$Configuracion$Fuente == "cronR"] == "Leído")
+  writeLines(c("#!/bin/sh", "echo 'no crontab for test' >&2", "exit 1"), exe)
+  stopifnot(.leer_cuenta()$estado == "Sin crontab")
+  writeLines(c("#!/bin/sh", "exit 1"), exe)
+  stopifnot(startsWith(.leer_cuenta()$estado, "Lectura fallida"))
+  vacio <- .inventario_cron(tempfile(), function() .leer_cuenta(""), cuentas = "")
+  stopifnot(is.null(vacio$Tareas), nrow(vacio$Alertas) > 0)
+})
