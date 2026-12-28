@@ -1,0 +1,5 @@
+.R*
+__pycache__/
+estado/
+*.sqlite*
+.env
