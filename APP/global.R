@@ -108,7 +108,7 @@ options(
 
 # Dependencias de la plantilla ----
 .required <- c("shiny", "bs4Dash", "racafeCore", "racafeShiny", "racafeForms", "racafeModulos", "reactable",
-               "stringr", "later", "digest", "writexl", "gt", "racafeGraph")
+               "stringr", "later", "digest", "writexl", "gt", "racafeGraph", "callr", "jsonlite", "plotly")
 .missing <- .required[!vapply(.required, requireNamespace, logical(1), quietly = TRUE)]
 if (length(.missing)) stop("Instale las dependencias: ", paste(.missing, collapse = ", "), call. = FALSE)
 if (utils::packageVersion("racafeShiny") < "1.5.0") stop("Actualice racafeShiny a >= 1.5.0.", call. = FALSE)

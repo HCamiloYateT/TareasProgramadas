@@ -4,14 +4,14 @@
   }
 }
 
-.verificar_rutas <- function() {
+.verificar_rutas <- function(lector = .inventory) {
   rutas <- c("/", "/usr", "/usr/bin", "/usr/local", "/usr/local/sbin", dirname(.inventory),
-             "/usr/bin/sudo", .inventory)
+             "/usr/bin/sudo", lector)
   info <- file.info(rutas)
   if (anyNA(info$mode) || any(info$uid != 0 | info$gid != 0) || any(nzchar(Sys.readlink(rutas))) ||
       any(bitwAnd(info$mode, 18L) != 0L) || any(file.access(rutas, 1) != 0) ||
       !all(info$isdir[1:6]) || any(info$isdir[7:8])) {
-    stop("Revise propietario root:root, permisos y rutas de sudo e inventory en OEAPP.", call. = FALSE)
+    stop("Revise propietario root:root, permisos y rutas de sudo y del lector en OEAPP.", call. = FALSE)
   }
 }
 
@@ -35,6 +35,9 @@
 
 leer_inventario <- function(usuario) {
   .autorizar(usuario)
+  sesion <- if ("shiny" %in% loadedNamespaces()) shiny::getDefaultReactiveDomain()
+  catalogo <- if (!is.null(sesion)) sesion$userData$catalogo_cron
+  if (is.function(catalogo)) catalogo(NULL)
   .verificar_rutas()
   err <- tempfile()
   on.exit(unlink(err))
@@ -46,5 +49,7 @@ leer_inventario <- function(usuario) {
   if (!is.null(estado) || isTRUE(file.size(err) > 0)) {
     stop("Lectura rechazada o incompleta. Verifique sudo -n y permisos de inventory.", call. = FALSE)
   }
-  .proteger(procesar_inventario(x))
+  d <- procesar_inventario(x)
+  if (is.function(catalogo)) catalogo(.catalogo_logs(d))
+  .proteger(d)
 }

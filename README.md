@@ -1,6 +1,6 @@
-# Inicio · Inventario de cron de OEAPP
+# Cron de OEAPP · Inicio y Ejecuciones
 
-Aplicación Shiny de solo lectura para RHEL 8. La única fuente operativa es el ejecutable instalado en OEAPP. El módulo no usa API, MySQL, simulaciones ni el crontab local como alternativa. Los archivos de laboratorio de versiones anteriores en servicio y pruebas.py no forman parte del arranque. No los despliegue.
+Aplicación Shiny de solo lectura para RHEL 8. Inicio consulta inventory. [Ejecuciones](docs/ejecuciones.md) consulta el journal de crond mediante logs y reutiliza el catálogo de Inicio. El módulo no usa API, MySQL, simulaciones ni el crontab local como alternativa. Los archivos de laboratorio de versiones anteriores en servicio y pruebas.py no forman parte del arranque. No los despliegue.
 
 ## Verificación desde RStudio en OEAPP
 
@@ -8,11 +8,12 @@ Abra la raíz del proyecto en la sesión Linux de cada operador. Con digest inst
 
 ```r
 source("utils/verificar_inventory.R")
+source("utils/verificar_logs.R")
 ```
 
-La comprobación valida la cuenta efectiva, rutas y respuesta. Imprime solo servidor, cuenta y conteos. El permiso de sudo de htamara fue reportado como verificado. Faltan la comprobación de hcyate y la lectura desde RStudio con ambas cuentas. Que hcyate no tenga crontab propio no implica falta de acceso al inventario.
+La comprobación valida la cuenta efectiva, rutas y respuesta. Imprime solo servidor, cuenta y conteos. Se reportaron permisos para ambas cuentas y lectura de logs desde htamara. Falta confirmar la lectura desde hcyate y validar el proceso Shiny en OEAPP. Que hcyate no tenga crontab propio no implica falta de acceso al inventario.
 
-La llamada es exactamente `/usr/bin/sudo -n /usr/local/sbin/racafe-cron/inventory` sin argumentos adicionales. Tiempo máximo de 20 segundos. El proceso debe ejecutarse como htamara o hcyate. La identidad autenticada de Shiny también debe estar autorizada. Únicamente en una sesión interactiva de RStudio por loopback sin identidad Shiny se toma la cuenta Linux. No publique esa sesión detrás de un proxy. Proteja el acceso del servidor y no ejecute la app como root.
+En Inicio la llamada es exactamente `/usr/bin/sudo -n /usr/local/sbin/racafe-cron/inventory` sin argumentos adicionales. Tiempo máximo de 20 segundos. El proceso debe ejecutarse como htamara o hcyate. La identidad autenticada de Shiny también debe estar autorizada. Únicamente en una sesión interactiva de RStudio por loopback sin identidad Shiny se toma la cuenta Linux. No publique esa sesión detrás de un proxy. Proteja el acceso del servidor y no ejecute la app como root.
 
 Se comprueban propietario y grupo root, permisos sin escritura para otros ni grupo y ausencia de enlaces en las rutas privilegiadas. Cualquier salida por stderr, error de sudo, encabezado duplicado o listado periódico incompleto bloquea la consulta y descarta la vista anterior. El formato de inventory no incluye suma de verificación ni marcador final. Un corte tras la última cabecera y sus entradas de directorio o una sección omitida silenciosamente pueden ser indetectables. TI debe verificar ACL, contenido del ejecutable y sudoers en el host. La aplicación no modifica permisos.
 
@@ -21,7 +22,7 @@ Se comprueban propietario y grupo root, permisos sin escritura para otros ni gru
 En R con acceso de lectura a los repositorios corporativos instale los paquetes vigentes. Se requieren TablaVancouverUI y TablaVancouverServer de racafeModulos y racafeTableVancouver de racafeShiny.
 
 ```r
-install.packages(c("remotes", "shiny", "bs4Dash", "reactable", "stringr", "later", "digest", "writexl", "gt"))
+install.packages(c("remotes", "shiny", "bs4Dash", "reactable", "stringr", "later", "digest", "writexl", "gt", "callr", "jsonlite", "plotly"))
 repo <- "HCamiloYateT/Libreria-Racafe"
 for (paquete in c("racafeCore", "racafeGraph", "racafeShiny", "racafeForms")) {
   remotes::install_github(repo, subdir = paquete, upgrade = "never")
