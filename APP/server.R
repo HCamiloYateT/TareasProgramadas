@@ -31,13 +31,15 @@ server <- function(input, output, session) {
                                         session$userData$catalogo_cron)
   descargar_cal <- calendario_server("calendario", usuario, corte_cron, refrescar)
   descargar_ps <- procesos_server("procesos", usuario, en_ps, shiny::reactive(input$BTN_Actualizar), corte_cron, eventos)
+  operaciones <- .operaciones(usuario,corte_cron,eventos,shiny::reactive(input$menu_principal))
   output$BTN_Descargar <- shiny::downloadHandler(
     filename = function() {
-      nombre <- if (en_ps()) "Procesos" else if (en_cal()) "Calendario" else if (en_logs()) "Ejecuciones" else "Inventario_OEAPP"
+      nombre <- if (isTRUE(input$menu_principal %in% names(operaciones))) input$menu_principal else if (en_ps()) "Procesos" else if (en_cal()) "Calendario" else if (en_logs()) "Ejecuciones" else "Inventario_OEAPP"
       paste0(nombre, "_", Sys.Date(), ".xlsx")
     },
     content = function(file) {
       .autorizar(usuario)
+      if (isTRUE(input$menu_principal %in% names(operaciones))) return(operaciones[[input$menu_principal]](file))
       if (en_ps()) return(descargar_ps(file))
       if (en_cal()) return(descargar_cal(file))
       if (en_logs()) return(descargar_logs(file))

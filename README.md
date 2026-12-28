@@ -1,5 +1,7 @@
 # Cron de OEAPP
 
+[Etapas 05 a 08](docs/operacion.md) · Auditoría, históricos, solicitudes y simulación de notificaciones.
+
 [Calendario](docs/calendario.md) proyecta el inventario. [Procesos activos](docs/procesos-activos.md) consulta el lector autorizado y requiere el paquete R callr.
 
 Aplicación Shiny de solo lectura para RHEL 8. Inicio consulta inventory. [Ejecuciones](docs/ejecuciones.md) consulta el journal de crond mediante logs y reutiliza el catálogo de Inicio. El módulo no usa API, MySQL, simulaciones ni el crontab local como alternativa. Los archivos de laboratorio de versiones anteriores en servicio y pruebas.py no forman parte del arranque. No los despliegue.

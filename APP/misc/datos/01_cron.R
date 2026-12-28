@@ -55,7 +55,12 @@ leer_inventario <- function(usuario) {
   d <- procesar_inventario(x)
   if (is.function(catalogo)) catalogo(.catalogo_logs(d))
   seguro <- .proteger(d)
+  attr(seguro,"revision") <- digest::digest(x,algo="sha256")
+  attr(seguro,"huellas") <- .huella_cmd(d$COMANDO)
+  attr(seguro,"riesgo") <- grepl("\\b(chmod|chown)\\s+(-R\\b|777\\b|a\\+rwx)",d$COMANDO,perl=TRUE)
   if (is.function(publicar)) publicar(seguro)
   listo <- TRUE
-  seguro[setdiff(names(seguro), c("VENTANA", "ALEATORIO", "DISPARADOR"))]
+  salida <- seguro[setdiff(names(seguro), c("VENTANA", "ALEATORIO", "DISPARADOR"))]
+  for (k in c("revision","huellas","riesgo")) attr(salida,k) <- attr(seguro,k)
+  salida
 }
