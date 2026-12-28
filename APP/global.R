@@ -108,7 +108,7 @@ options(
 
 # Dependencias de la plantilla ----
 .required <- c("shiny", "bs4Dash", "racafeCore", "racafeShiny", "racafeForms", "racafeModulos", "reactable",
-               "stringr", "later", "httr2", "jsonlite", "cronR")
+               "stringr", "later", "digest", "writexl", "gt", "racafeGraph")
 .missing <- .required[!vapply(.required, requireNamespace, logical(1), quietly = TRUE)]
 if (length(.missing)) stop("Instale las dependencias: ", paste(.missing, collapse = ", "), call. = FALSE)
 if (utils::packageVersion("racafeShiny") < "1.5.0") stop("Actualice racafeShiny a >= 1.5.0.", call. = FALSE)
@@ -119,24 +119,6 @@ if (utils::packageVersion("racafeForms") < "0.8.0") stop("Actualice racafeForms 
 if (!all(.form_api %in% getNamespaceExports("racafeForms"))) {
   stop("Instale la copia actualizada de racafeForms desde Libreria-Racafe antes de ejecutar esta plantilla.")
 }
-
-# Datos ----
-# Carga datos precargados desde RData
-if (file.exists("data/data.RData")) {
-  tryCatch(
-    {
-      load("data/data.RData", envir = globalenv())
-      if (verbose) message("[OK] Datos cargados desde data/data.RData")
-    },
-    error = function(e) {
-      # Error real de lectura: siempre visible independiente de verbose
-      message(sprintf("[ERROR] Fallo leyendo data/data.RData: %s", e$message))
-    }
-  )
-} else {
-  if (verbose) message("[INFO] data/data.RData no encontrado. App inicia sin datos precargados.")
-}
-
 
 # Recursos corporativos: estilos, scripts e imágenes se leen de Compartido (main) al arrancar ----
 .url_compartido <- "https://raw.githubusercontent.com/HCamiloYateT/Compartido/refs/heads/main"

@@ -1,15 +1,10 @@
-# Identidad y entorno ----
 tit_app <- "Tareas programadas"
-badge_estado <- "pruebas"
+badge_estado <- "lectura"
 url_portal <- "https://analitica.racafe.com/PortalAnalitica/"
-
-.vistas <- c(Inicio = "Inicio", Tareas = "Tareas programadas", Calendario = "Calendario",
-             Ejecuciones = "Ejecuciones", Procesos = "Procesos activos", Errores = "Errores e incidencias",
-             Rendimiento = "Rendimiento", Administracion = "Administración", Auditoria = "Auditoría",
-             Alertas = "Alertas", Respaldos = "Respaldos", Configuracion = "Configuración")
-
-.usa_api <- nzchar(Sys.getenv("TP_CLAVES")) || Sys.getenv("TP_API") == "1"
-if (!.usa_api) {
-  .vistas <- .vistas[c("Inicio", "Tareas", "Calendario", "Alertas", "Configuracion")]
-  badge_estado <- "lectura"
-}
+.autorizados <- c("htamara", "hcyate")
+.inventory <- "/usr/local/sbin/racafe-cron/inventory"
+.periodicos <- paste0("/etc/cron.", c("hourly", "daily", "weekly", "monthly"))
+.bogota <- "America/Bogota"
+.macros <- c("@hourly" = "0 * * * *", "@daily" = "0 0 * * *", "@midnight" = "0 0 * * *",
+             "@weekly" = "0 0 * * 0", "@monthly" = "0 0 1 * *", "@yearly" = "0 0 1 1 *",
+             "@annually" = "0 0 1 1 *")

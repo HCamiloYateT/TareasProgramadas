@@ -1,6 +1,5 @@
 # Encabezado: identidad y acciones a la izquierda, menús a la derecha ----
 header <- bs4Dash::bs4DashNavbar(status = "white", border = FALSE,
-  controlbarIcon = shiny::icon("gears"),
   # Solo el logo enlaza al portal; dashboardBrand() enlazaría también el título.
   title = shiny::tags$div(class = "brand-link template-brand",
     shiny::tags$a(href = url_portal, target = "_blank",
@@ -21,5 +20,4 @@ header <- bs4Dash::bs4DashNavbar(status = "white", border = FALSE,
       shiny::tagAppendAttributes(
         racafeForms::racafeButton("BTN_Ayuda", NULL, icon = "circle-question", variant = "ghost", size = "md",
                                   title = "Ayuda"),
-        `aria-label` = "Ayuda"))),
-  rightUi = racafeModulos::MenuHeaderUI("menu_avisos", icon = shiny::icon("bell"), title = "Avisos"))
+        `aria-label` = "Ayuda"))))
