@@ -34,13 +34,16 @@
 }
 
 leer_inventario <- function(usuario) {
+  publicar <- if ("shiny" %in% loadedNamespaces()) shiny::getDefaultReactiveDomain()$userData$publicar_cron
+  listo <- FALSE
+  on.exit(if (!listo && is.function(publicar)) publicar(NULL), add = TRUE)
   .autorizar(usuario)
   sesion <- if ("shiny" %in% loadedNamespaces()) shiny::getDefaultReactiveDomain()
   catalogo <- if (!is.null(sesion)) sesion$userData$catalogo_cron
   if (is.function(catalogo)) catalogo(NULL)
   .verificar_rutas()
   err <- tempfile()
-  on.exit(unlink(err))
+  on.exit(unlink(err), add = TRUE)
   x <- tryCatch(suppressWarnings(system2("/usr/bin/sudo", c("-n", .inventory), stdout = TRUE,
                                         stderr = err, timeout = 20L)),
                 error = function(e) stop("No fue posible iniciar inventory.", call. = FALSE))
@@ -51,5 +54,8 @@ leer_inventario <- function(usuario) {
   }
   d <- procesar_inventario(x)
   if (is.function(catalogo)) catalogo(.catalogo_logs(d))
-  .proteger(d)
+  seguro <- .proteger(d)
+  if (is.function(publicar)) publicar(seguro)
+  listo <- TRUE
+  seguro[setdiff(names(seguro), c("VENTANA", "ALEATORIO", "DISPARADOR"))]
 }
