@@ -8,4 +8,8 @@ body <- bs4Dash::bs4DashBody(
     bs4Dash::bs4TabItem(tabName = "Calendario", shiny::tags$main(class = "template-main",
       calendario_ui("calendario"))),
     bs4Dash::bs4TabItem(tabName = "Procesos", shiny::tags$main(class = "template-main",
-      procesos_ui("procesos")))))
+      procesos_ui("procesos"))),
+    bs4Dash::bs4TabItem(tabName="Hallazgos", shiny::tags$main(class="template-main", .operacion_ui("Hallazgos"))),
+    bs4Dash::bs4TabItem(tabName="Historico", shiny::tags$main(class="template-main", .operacion_ui("Historico"))),
+    bs4Dash::bs4TabItem(tabName="Solicitudes", shiny::tags$main(class="template-main", .operacion_ui("Solicitudes"))),
+    bs4Dash::bs4TabItem(tabName="Avisos", shiny::tags$main(class="template-main", .operacion_ui("Avisos")))))
